@@ -10,8 +10,8 @@ deleted; review links and the AA↔commons key rotated, new links in
 **Start tonight with:**
 1. Karl: send Hans and Natalie their new links, then delete the links file. Confirm the AA admin **test email**
    (Email → Send test email) and the staging test comment (`[AA Review] /learn`) both arrived.
-2. **Personal Finance (still urgent, not done):** Plaid secret + Clerk secret key; check Plaid activity and Clerk users;
-   whose bank accounts are connected?
+2. ☑ **Personal Finance (done 2026-12-06, see Day 4):** Plaid secret + Clerk secret key rotated; one Clerk user
+   (Karl), one bank connection (Karl's River).
 3. AA email secrets: Resend webhook signing secret (Karl rotates in Resend, pastes into AA production
    `RESEND_WEBHOOK_SECRET`); inbound secret (Claude sets Railway + Cloudflare Worker together via wrangler).
 4. Gallery: change admin password; OK to delete the plain-text `ADMIN_PASSWORD` variable on `mdFineArt`.
@@ -129,7 +129,7 @@ passwords. The commons' Postgres holds reviewers' private Holon sessions and ema
 - ☑ (2026-10-22, see Resume here) In each Postgres service, check whether **public networking (TCP proxy)** is on (a `DATABASE_PUBLIC_URL`
   variable exists). If it is, the leaked password allowed direct access from the internet: treat the data as
   potentially exposed. Turn public networking off if nothing needs it (the apps use the private network).
-- ☐ Rotate each database password once the dashboard and builds are back (Railway's Postgres credentials, then
+- ☑ (2026-12-06, all 8 databases, see Day 4) Rotate each database password once the dashboard and builds are back (Railway's Postgres credentials, then
   the services' `DATABASE_URL` references update).
 - ☐ Review Postgres logs for connections from unknown addresses.
 - ☐ Change the AA admin password after rotation (hashes may have been read if the database was reached).
@@ -148,7 +148,7 @@ New values are generated here and set with the CLI, never printed.
 | `TURNSTILE_SECRET_KEY` | AA prod + staging | Cloudflare → Turnstile "AA forms": rotate secret | Bot checks can't be bypassed | ☐ |
 | `REVIEW_LINK_SECRET` | AA staging, commons | | **Revokes every reviewer link**: reissue for Karl, Hans Prahl, Natalie | ☐ |
 | `SITE_KEYS` / `COMMONS_SITE_KEY` | commons / AA staging | | AA's key to the commons | ☐ |
-| `DATABASE_URL` | all | | From section 3 | ☐ |
+| `DATABASE_URL` | all | | From section 3 | ☑ 2026-12-06 |
 | New `RESEND_API_KEY`, `ANTHROPIC_API_KEY`, `R2_*`, `CF_ANALYTICS_TOKEN` | as above | | From section 1: features work again | ☐ |
 
 ## 5. Review
@@ -329,3 +329,22 @@ as starting points (not conclusions):
   works; AA → commons link-through works with the new key; new commons steward link works (Sessions opens).
   New links for Karl (AA owner + commons steward), Hans Prahl and Natalie (natalie@nrhythm.co) are in
   `C:\Users\karlz\claudeSites\review-links-2026-10-23.txt` (outside any repo): Karl sends them and deletes the file.
+
+### Day 4 (2026-12-06), worked from the personalFinance repo
+
+- **Personal Finance:** the service was still on its July 15 deploy (nothing rotated). Exposure: Plaid access token
+  stored in plain text in a database that was public, so the leaked database password + `PLAID_SECRET` allowed
+  read-only access to Karl's River account (Transactions product only, no money movement); `CLERK_SECRET_KEY`
+  allowed impersonating users. Production holds one Clerk user (Karl) and one Plaid item (River). Karl rotated the
+  Plaid production secret and added a new Clerk secret key, deleted both old ones; fresh build of `531293c`
+  (= main). Verified from the container: new Clerk key HTTP 200, River item healthy with the new Plaid secret; the
+  old Plaid secret (still in local `backend/.env`) is refused (`INVALID_API_KEYS`). Anthropic key still dead
+  (AI features off in production). Follow-ups in that repo: encrypt Plaid access tokens at rest; refresh local
+  `.env` when dev resumes.
+- **All 8 database passwords rotated:** PF, cfeEstimator, FMW, HU, commons, AA staging, AA production, gallery (used
+  by both `mdFineArt` and `myGalleryWorks-business`). Per database: new random password generated in the shell
+  (never printed), `ALTER USER` in Postgres, verified over the private network that the new password is accepted
+  and the old refused, set `POSTGRES_PASSWORD` (`PGPASSWORD` and `DATABASE_URL` follow by reference, as do every
+  app's `DATABASE_URL`), redeployed each app (same build, no new code). Verified each app logs in (in-app test or a
+  new connection in `pg_stat_activity`) and each site answers. About a minute of downtime per site. The Postgres
+  containers keep the old value in their own environment until their next restart (unused for login; harmless).
