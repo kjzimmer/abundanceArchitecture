@@ -227,6 +227,12 @@ as starting points (not conclusions):
   tokens; no admin-level keys in apps.
 - Admin panels behind an identity layer that doesn't depend on the host (e.g. Cloudflare Access), and remove the
   public `*.up.railway.app` domains.
+- **Make Cloudflare unavoidable (app change, all sites).** Removing the `*.up.railway.app` domain closes the easy
+  bypass, but anyone can still send requests straight to Railway's edge with `Host: abundancearchitecture.world`
+  and skip every Cloudflare protection (WAF and admin-lock rules, rate limits, bot rules, Access). Fix: Cloudflare
+  adds a secret header to every proxied request (Transform Rule, or Cloudflare's authenticated origin pulls), and
+  the app refuses any request without it (except Railway's health check). The header value is itself a secret
+  for the inventory and rotation runbook. Karl asked for this to be on the review (2026-12-06).
 - Encrypt stored third-party tokens with a key held outside the database, or avoid storing them.
 - Check and document database public networking; turn it off where unused.
 - A secrets manager outside the hosting provider, or at least the ability to rotate without a fresh build.
@@ -348,3 +354,20 @@ as starting points (not conclusions):
   app's `DATABASE_URL`), redeployed each app (same build, no new code). Verified each app logs in (in-app test or a
   new connection in `pg_stat_activity`) and each site answers. About a minute of downtime per site. The Postgres
   containers keep the old value in their own environment until their next restart (unused for login; harmless).
+- **AA, same evening (Karl in the dashboards, Claude verifying):**
+  - ☑ `INBOUND_WEBHOOK_SECRET`: new value (generated to Karl's clipboard, never shown) set in the Cloudflare Worker
+    `aa-email-worker` and AA production; test mail to hello@ arrived in the Inbox, log shows it accepted.
+  - ☑ `RESEND_WEBHOOK_SECRET` (production): new signing secret from Resend; post-deploy test send produced
+    `email.sent` / `email.delivered` rows in `email_event` (signature accepted).
+  - ☑ `TURNSTILE_SECRET_KEY` rotated (one widget, same value on production and staging); new secret accepted.
+    Cloudflare keeps the old secret valid for up to ~2 hours after rotation (no way to end it early):
+    ☐ re-test after ~18:30 MT that the old secret is refused.
+  - ☑ AA production's `abundancearchitecture-production.up.railway.app` domain removed (now 404, no deploy needed);
+    `abundancearchitecture.world` 200.
+  - Cloudflare's Turnstile page warned "Siteverify isn't being called for AA forms" (with a "fix with Spin" offer).
+    Checked: contact, subscribe and site forms all call siteverify server-side and fail closed; live test of
+    `/api/contact` with no token and with a fake token both returned 403 "Verification failed". The warning is
+    most likely because the invisible widget issues a token on every page view with a form while only the rare
+    real submission gets verified. No action; don't apply the automated fix.
+  - Still open for AA: R2 key (shared documents off) and Cloudflare analytics token (analytics page off), both
+    revoked in October; restore when wanted.
