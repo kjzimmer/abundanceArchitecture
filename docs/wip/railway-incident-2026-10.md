@@ -4,7 +4,7 @@
 
 *Updated 2026-12-06 night (day 4).* **Done:** Personal Finance, all 8 database passwords, and every AA item
 (details under Day 4). **Next session, in order:**
-1. Re-test the old AA Turnstile secret is refused (rotated ~16:25 MT 2026-12-06; Cloudflare grace up to ~2 h).
+1. ☑ AA Turnstile: closed 2026-12-07 (old secret past Cloudflare's 2 h grace; Karl confirmed the widget page shows no rotation pending).
 2. **Gallery** (`mdFineArt` + `myGalleryWorks-business`, Melody De Benedictis Fine Art project):
    - Admin passwords (Melody's gallery admin, Karl's platform admin): change, since hashes may have been read
      while the database was public. Delete the unused plain-text `ADMIN_PASSWORD` variable on `mdFineArt`.
@@ -378,7 +378,7 @@ as starting points (not conclusions):
     `email.sent` / `email.delivered` rows in `email_event` (signature accepted).
   - ☑ `TURNSTILE_SECRET_KEY` rotated (one widget, same value on production and staging); new secret accepted.
     Cloudflare keeps the old secret valid for up to ~2 hours after rotation (no way to end it early):
-    ☐ re-test after ~18:30 MT that the old secret is refused.
+    ☑ 2026-12-07: old value no longer available to test (overwritten in Railway, no local copy); closed on Cloudflare's 2 h rule plus Karl's check of the widget page (no rotation pending).
   - ☑ AA production's `abundancearchitecture-production.up.railway.app` domain removed (now 404, no deploy needed);
     `abundancearchitecture.world` 200.
   - Cloudflare's Turnstile page warned "Siteverify isn't being called for AA forms" (with a "fix with Spin" offer).
@@ -393,4 +393,4 @@ as starting points (not conclusions):
     `abundancearchitecture.world` only, no expiry: read-only visitor counts, Karl's call). Separate values on
     production and staging. Verified on both: GraphQL analytics query returns data; zone settings and DNS 403;
     only this zone visible. `CF_ZONE_ID` stays (identifier, not a secret).
-  - **AA incident items complete** except the Turnstile old-secret re-test above.
+  - **AA incident items complete**.
