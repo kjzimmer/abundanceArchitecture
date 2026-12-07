@@ -425,7 +425,14 @@ as starting points (not conclusions):
      provisioning a gallery's preview/custom domain must be done by hand. Recreate scoped to what
      `ProvisioningService` actually needs (`mygalleryworks.com` DNS + Worker routes; custom-domain zones only if
      the platform manages client DNS), not all zones.
-- `*.up.railway.app` addresses removed on both gallery services (Karl, 2026-12-07). They were never a working
+  5. R2 deletes fail silently (`lib/r2.ts` `deleteObjects` uses `Promise.allSettled`, no logging). Anything
+     deleted while the R2 key was dead (2026-10-22 to 2026-12-07) left its files in `md-fine-art`, still public
+     by exact URL. Log failures; optionally a one-off sweep for objects no row references.
+- ☑ R2 restored: new Account API token `myGalleryWorks-gallery-production` (Object Read & Write, `md-fine-art`
+  only, no IP filter); one bucket serves every gallery. Verified: lists `md-fine-art`, cannot list buckets or
+  reach `aa-files` (403); Karl's "test work" upload wrote all three files (200), deleting it removed them (404).
+- ☑ `*.up.railway.app` addresses removed on both gallery services (Karl, 2026-12-07; both now 404, all real and
+  preview addresses 200). They were never a working
   preview path (the app picks the gallery from the hostname, so a Railway address matches no gallery); the
   preview addresses `melody.` / `edgy-art.mygalleryworks.com` both serve through Cloudflare.
 - **Lessons for the review:** a domain-limited key must match the domain each app actually sends from; every
