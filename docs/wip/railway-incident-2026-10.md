@@ -419,6 +419,15 @@ as starting points (not conclusions):
   2. Square token refresh: access tokens last 30 days; the code stores the refresh token but never uses it.
   3. Email sender defaults point at the unverified bare domain; default to `mail.mygalleryworks.com` or require
      the variables.
+  4. Provisioning token before the next client: new galleries get their preview address
+     (`<slug>.mygalleryworks.com`, the pre-DNS preview Karl wants clients to see) and custom-domain routing via
+     `CF_API_TOKEN`, deleted in October (it was GalleryProvisioning: all-zones DNS edit). Until a new token exists,
+     provisioning a gallery's preview/custom domain must be done by hand. Recreate scoped to what
+     `ProvisioningService` actually needs (`mygalleryworks.com` DNS + Worker routes; custom-domain zones only if
+     the platform manages client DNS), not all zones.
+- `*.up.railway.app` addresses removed on both gallery services (Karl, 2026-12-07). They were never a working
+  preview path (the app picks the gallery from the hostname, so a Railway address matches no gallery); the
+  preview addresses `melody.` / `edgy-art.mygalleryworks.com` both serve through Cloudflare.
 - **Lessons for the review:** a domain-limited key must match the domain each app actually sends from; every
   rotation should end with a test email from every app. Old setup variables (`ADMIN_PASSWORD`) outlived the code
   that used them: the secrets inventory should list every variable and its consumer.
