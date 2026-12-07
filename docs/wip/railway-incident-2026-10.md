@@ -431,6 +431,19 @@ as starting points (not conclusions):
 - ☑ R2 restored: new Account API token `myGalleryWorks-gallery-production` (Object Read & Write, `md-fine-art`
   only, no IP filter); one bucket serves every gallery. Verified: lists `md-fine-art`, cannot list buckets or
   reach `aa-files` (403); Karl's "test work" upload wrote all three files (200), deleting it removed them (404).
+- ☑ Anthropic restored: new workspace **myGalleryWorks** (monthly spend limit), key
+  `myGalleryWorks-gallery-production`, no expiry (Karl's call: an expiring key fails silently without
+  monitoring; revisit once alerts and a rotation runbook exist). Verified the key and the gallery's model
+  (`claude-sonnet-4-6`) are available; Karl's question to the admin Support chat was answered.
+  - **Key naming pattern** (Karl, 2026-12-07): *product-purpose-environment*, one key per consumer, each in its own
+    workspace with its own spend limit, so it can be rotated alone: `myGalleryWorks-gallery-production`;
+    a separate operations key later.
+  - **Per-client AI usage (design note, future):** one key for the app; the app records each call's tokens per
+    gallery (it already knows `req.gallery`) and enforces per-client caps. Per-client keys would scale badly
+    (one stored secret per gallery to create and rotate). The gallery code records no AI usage today.
+- **After Action Review topic (Karl):** operations will run inside the Railway app. Plan how to keep the
+  secrets operations needs out of the app's general environment and how to rotate everything quickly at the
+  next provider breach.
 - ☑ `*.up.railway.app` addresses removed on both gallery services (Karl, 2026-12-07; both now 404, all real and
   preview addresses 200). They were never a working
   preview path (the app picks the gallery from the hostname, so a Railway address matches no gallery); the
