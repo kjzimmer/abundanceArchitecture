@@ -6,11 +6,15 @@
 (details under Day 4). **Next session, in order:**
 1. ☑ AA Turnstile: closed 2026-12-07 (old secret past Cloudflare's 2 h grace; Karl confirmed the widget page shows no rotation pending).
 2. **Gallery** (`mdFineArt` + `myGalleryWorks-business`, Melody De Benedictis Fine Art project):
-   - Admin passwords (Melody's gallery admin, Karl's platform admin): change, since hashes may have been read
-     while the database was public. Delete the unused plain-text `ADMIN_PASSWORD` variable on `mdFineArt`.
-   - Square: the app secret was replaced on 2026-10-22; confirm the new value is in Railway
-     (`SQUARE_APP_SECRET`) and that checkout works. The seller's Square access token sits in plain text in the
-     database, which was public: revoke the app in the seller's Square account and reconnect.
+   - ☑ (2026-12-07) Admin passwords reset for both accounts that have one (Karl, platform admin; Melody), via
+     Forgot password (revokes all sessions). Unused `ADMIN_PASSWORD` and `ADMIN_EMAIL` removed from `mdFineArt`.
+   - ☑ (2026-12-07) Gallery email fixed: the 2026-10-23 key is limited to `mail.mygalleryworks.com` (the only
+     verified domain) but the code defaults to `@mygalleryworks.com`; set `RESEND_NOTIFY_EMAIL` /
+     `RESEND_FROM_EMAIL` to `@mail.mygalleryworks.com`. Gallery email was failing from 2026-10-23 (perhaps longer).
+   - ☑ Square app secret in Railway is the new one (Square accepts it; a wrong secret gets "Not Authorized").
+     ☐ Melody's Square connection: access token **expired 2026-08-29** and the code never refreshes it, so card
+     payment on invoices has probably failed since then; refresh token still stored (useless without the old app
+     secret). Reconnect Square from her gallery admin (fresh tokens) and test an invoice payment.
    - Restore features (keys revoked 2026-10-22): R2 token scoped to the gallery bucket (image uploads),
      Anthropic key (gallery AI), Cloudflare analytics token per zone. `CF_API_TOKEN` (GalleryProvisioning,
      all-zones DNS edit) was deleted: recreate only if provisioning is needed, scoped to the zones it needs.
@@ -394,3 +398,27 @@ as starting points (not conclusions):
     production and staging. Verified on both: GraphQL analytics query returns data; zone settings and DNS 403;
     only this zone visible. `CF_ZONE_ID` stays (identifier, not a secret).
   - **AA incident items complete**.
+
+### Day 5 (2026-12-07): gallery
+
+- Gallery database holds two password hashes (bcrypt): Karl (platform admin) and Melody. 25 people records
+  (Melody's contacts/customers), 2 with shipping addresses: relevant to the notification decision.
+  Second gallery `edgy-art` (test, custom domain `enterpriseedge.com`, no Square).
+- `ADMIN_EMAIL` / `ADMIN_PASSWORD` were the pre-2026-07-01 plain-text admin login (replaced by database accounts in
+  `8b3ac03`); never removed from Railway. If Melody's password was carried over, it was in the leak in plain
+  text; she has now reset it. Both variables removed.
+- Both admin passwords reset (13:14 Melody, 13:17 Karl); each account has exactly one session (post-reset login).
+- Gallery email: see Resume here. Confirmed working when the reset email arrived.
+- Key status checked: Anthropic, R2 (`md-fine-art`), `CF_API_TOKEN`, `CF_ANALYTICS_TOKEN` all dead (revoked Oct);
+  Square app secret valid (new). `myGalleryWorks-business` still answers on its `*.up.railway.app` address.
+- **Follow-ups for the `mdFineArt` repo (code, needs Karl's go-ahead to deploy):**
+  1. Reset link host bug: `forgot-password` builds the link from `req.get('host')`, which behind the
+     gallery-router Worker is not the gallery's domain, so submitting the new password fails "Gallery not found".
+     Use `requestHostname(req)` (as the rest of the app does). Workaround used: edit the link's host to
+     `https://melodydebenedictis.com`.
+  2. Square token refresh: access tokens last 30 days; the code stores the refresh token but never uses it.
+  3. Email sender defaults point at the unverified bare domain; default to `mail.mygalleryworks.com` or require
+     the variables.
+- **Lessons for the review:** a domain-limited key must match the domain each app actually sends from; every
+  rotation should end with a test email from every app. Old setup variables (`ADMIN_PASSWORD`) outlived the code
+  that used them: the secrets inventory should list every variable and its consumer.
