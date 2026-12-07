@@ -451,7 +451,16 @@ as starting points (not conclusions):
   token is redesigned (follow-up 4): creating client zones needs account-wide rights, so either narrow it to
   `mygalleryworks.com` DNS + Worker routes and add client zones by hand, or keep it broad but out of the app's
   general environment.
+- Karl confirmed the gallery admin Analytics page shows data (2026-12-07).
 - **Gallery remaining:** Square reconnection with Melody (+ test invoice payment); customer-notification decision.
+- **Product note (not security), found while testing the Support chat; fold into every app's agents:**
+  the agent cannot tell when anything in its history was said. Asked whether it had the full history, it said
+  it saw only "this session", with no idea whether it spanned hours or months (it spans months). Messages are
+  stored with `createdAt`, but `support.ts:248` passes only role and content. Give agents timestamps (on each
+  message, plus the current date/time) so they understand the timeline: it matters for the relationship with
+  the user. Related bug: history is loaded oldest-first with `take: 80` (`support.ts:246-247`), so past 80
+  messages the agent sees the oldest 80 and never the recent conversation; load the newest 80, then order
+  them oldest-first.
 - **After Action Review topic (Karl):** operations will run inside the Railway app. Plan how to keep the
   secrets operations needs out of the app's general environment and how to rotate everything quickly at the
   next provider breach.
