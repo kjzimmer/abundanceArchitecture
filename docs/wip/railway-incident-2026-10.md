@@ -369,5 +369,11 @@ as starting points (not conclusions):
     `/api/contact` with no token and with a fake token both returned 403 "Verification failed". The warning is
     most likely because the invisible widget issues a token on every page view with a form while only the rare
     real submission gets verified. No action; don't apply the automated fix.
-  - Still open for AA: R2 key (shared documents off) and Cloudflare analytics token (analytics page off), both
-    revoked in October; restore when wanted.
+  - ☑ R2 restored (production only; staging has never used R2): new Account API token `aa-files-production`,
+    Object Read & Write, `aa-files` only. Verified: lists `aa-files` (200), cannot list buckets or reach others
+    (403); Karl uploaded a file successfully.
+  - ☑ Analytics restored: new Account API token `aa-analytics-read` (Zone Analytics Read,
+    `abundancearchitecture.world` only, no expiry: read-only visitor counts, Karl's call). Separate values on
+    production and staging. Verified on both: GraphQL analytics query returns data; zone settings and DNS 403;
+    only this zone visible. `CF_ZONE_ID` stays (identifier, not a secret).
+  - **AA incident items complete** except the Turnstile old-secret re-test above.
