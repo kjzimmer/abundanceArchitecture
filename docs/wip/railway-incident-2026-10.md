@@ -441,6 +441,17 @@ as starting points (not conclusions):
   - **Per-client AI usage (design note, future):** one key for the app; the app records each call's tokens per
     gallery (it already knows `req.gallery`) and enforces per-client caps. Per-client keys would scale badly
     (one stored secret per gallery to create and rotate). The gallery code records no AI usage today.
+- ☑ Analytics restored: Account API token `myGalleryWorks-analytics-production`, Zone Analytics Read on
+  `melodydebenedictis.com` + `mygalleryworks.com` (for a future platform analytics page), no expiry. Verified:
+  only those two zones visible; Melody's zone returns data; `enterpriseedge.com`, AA and DNS refused. Separation
+  between galleries is the app's job: zone from the gallery record (`analytics.ts:66`), admin login bound to its
+  gallery (`auth.ts:60`); the token never leaves the server. **Onboarding:** add each new client's zone to this
+  token. Preview-address traffic counts under `mygalleryworks.com`, not the client's analytics.
+- ☑ `CF_API_TOKEN` (dead) and unused `CF_ZONE_ID` removed from `mdFineArt`. Provisioning stays off until the
+  token is redesigned (follow-up 4): creating client zones needs account-wide rights, so either narrow it to
+  `mygalleryworks.com` DNS + Worker routes and add client zones by hand, or keep it broad but out of the app's
+  general environment.
+- **Gallery remaining:** Square reconnection with Melody (+ test invoice payment); customer-notification decision.
 - **After Action Review topic (Karl):** operations will run inside the Railway app. Plan how to keep the
   secrets operations needs out of the app's general environment and how to rotate everything quickly at the
   next provider breach.
