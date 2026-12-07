@@ -2,7 +2,24 @@
 
 ## Resume here
 
-*Updated 2026-10-23 afternoon (day 3). Karl is back tonight.* **Done today:** JWT rotation live on all six services;
+*Updated 2026-12-06 night (day 4).* **Done:** Personal Finance, all 8 database passwords, and every AA item
+(details under Day 4). **Next session, in order:**
+1. Re-test the old AA Turnstile secret is refused (rotated ~16:25 MT 2026-12-06; Cloudflare grace up to ~2 h).
+2. **Gallery** (`mdFineArt` + `myGalleryWorks-business`, Melody De Benedictis Fine Art project):
+   - Admin passwords (Melody's gallery admin, Karl's platform admin): change, since hashes may have been read
+     while the database was public. Delete the unused plain-text `ADMIN_PASSWORD` variable on `mdFineArt`.
+   - Square: the app secret was replaced on 2026-10-22; confirm the new value is in Railway
+     (`SQUARE_APP_SECRET`) and that checkout works. The seller's Square access token sits in plain text in the
+     database, which was public: revoke the app in the seller's Square account and reconnect.
+   - Restore features (keys revoked 2026-10-22): R2 token scoped to the gallery bucket (image uploads),
+     Anthropic key (gallery AI), Cloudflare analytics token per zone. `CF_API_TOKEN` (GalleryProvisioning,
+     all-zones DNS edit) was deleted: recreate only if provisioning is needed, scoped to the zones it needs.
+   - Remove the `*.up.railway.app` domains, as on AA.
+3. Other sites: HU and FMW analytics tokens, FMW CoinGecko/FRED keys (low value), commons Anthropic key (Holon),
+   cfeEstimator's four extra Railway domains and Anthropic key; admin password changes on HU, FMW, cfeEstimator.
+4. Decide on notifying gallery customers / AA subscribers; restructure this file; **After Action Review**.
+
+*Earlier resume point, 2026-10-23 afternoon (day 3):* **Done that day:** JWT rotation live on all six services;
 Resend recovered (four new per-service keys); admin access restored on every site and the Cloudflare admin locks
 deleted; review links and the AA↔commons key rotated, new links in
 `C:\Users\karlz\claudeSites\review-links-2026-10-23.txt` for Karl to send to Hans and Natalie.
